@@ -20,7 +20,7 @@ export class Analyser {
   constructor(session, permit, rim, onShot, opts = {}) {
     requirePermit(permit);
     Object.assign(this, { session, permit, rim: { ...rim }, buf: [], ms: [], frames: 0, seen: 0, moved: 0, lost: false, lockT: -1 });
-    this.follow = opts.follow !== false; this.minPeak = opts.minPeak ?? 0.2;
+    this.follow = opts.follow !== false; this.minPeak = opts.minPeak ?? 0.2; this.onGrab = opts.onGrab;
     this.tracker = new ShotTracker(this.rim, s => onShot({ ...s, rim: { ...this.rim } }), opts.track);
     this.view = canvas(SIZE, SIZE); this.lockView = canvas(LOCK, LOCK);
   }
@@ -50,7 +50,7 @@ export class Analyser {
   /** Feed one frame. Results are for the previous frame, because the network needs one frame either side. */
   async push(src, t) {
     requirePermit(this.permit);
-    this.checkRim(src, t); this.buf.push(this.grab(src, t));
+    this.checkRim(src, t); const f = this.grab(src, t); this.buf.push(f); this.onGrab?.(src, t, f.crop);
     if (this.buf.length > 3) this.buf.shift(); if (this.buf.length < 3) return null;
     const [a, b, c] = this.buf; if (c.t - a.t > 0.5) return null;
     const t0 = performance.now();
@@ -72,7 +72,7 @@ export async function analyseClip(video, analyser, { fps = 20, onFrame, signal }
   analyser.finish();
 }
 
-/** Live camera: takes the newest frame whenever the phone is free. Nothing is recorded. */
+/** Live camera: takes the newest frame whenever the phone is free. The session is never recorded. */
 export async function analyseLive(video, analyser, { onFrame, signal }) {
   const t0 = performance.now(); let last = -1;
   while (!signal.aborted) {
