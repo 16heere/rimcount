@@ -1,0 +1,4 @@
+node_modules
+eval/clips/*
+training/__pycache__
+*.pyc

@@ -1,0 +1,287 @@
+{
+ "note": "Labelled by eye from time-stamped frames before any RimCount code was run on the clips. split=tune was used while adjusting thresholds; split=test was not looked at until settings were frozen.",
+ "clips": [
+  {
+   "file": "indoor.mp4",
+   "source": "github.com/avishah3/AI-Basketball-Shot-Detection-Tracker",
+   "rim": {
+    "x": 378,
+    "y": 167,
+    "r": 17.5
+   },
+   "shots": [
+    {
+     "t": 2.0,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 7.55,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 13.6,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 18.25,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 22.3,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 26.4,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 30.1,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 34.15,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 38.1,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 41.9,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 46.1,
+     "truth": "make",
+     "split": "tune"
+    },
+    {
+     "t": 49.75,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 53.15,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 56.95,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 60.4,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 64.3,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 67.5,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 71.1,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 74.0,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 77.3,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 80.7,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 84.3,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 87.5,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 90.7,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 93.7,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 97.7,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 100.8,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 104.4,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 108.0,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 112.0,
+     "truth": "make",
+     "split": "test"
+    }
+   ]
+  },
+  {
+   "file": "outdoor1.mp4",
+   "source": "github.com/chonyy/AI-basketball-analysis",
+   "rim": {
+    "x": 622,
+    "y": 181,
+    "r": 21
+   },
+   "shots": [
+    {
+     "t": 2.0,
+     "truth": "miss",
+     "split": "test"
+    },
+    {
+     "t": 5.5,
+     "truth": "miss",
+     "split": "test"
+    },
+    {
+     "t": 9.2,
+     "truth": "miss",
+     "split": "test"
+    },
+    {
+     "t": 12.5,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 15.75,
+     "truth": "make",
+     "split": "test"
+    }
+   ]
+  },
+  {
+   "file": "outdoor2.mp4",
+   "source": "github.com/chonyy/AI-basketball-analysis",
+   "rim": {
+    "x": 622,
+    "y": 181,
+    "r": 21
+   },
+   "skipBefore": 7,
+   "skipReason": "first two shots are the same footage as outdoor1",
+   "shots": [
+    {
+     "t": 9.15,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 12.4,
+     "truth": "make",
+     "split": "test"
+    }
+   ]
+  },
+  {
+   "file": "outdoor3.mp4",
+   "source": "github.com/chonyy/AI-basketball-analysis",
+   "rim": {
+    "x": 622,
+    "y": 181,
+    "r": 21
+   },
+   "shots": [
+    {
+     "t": 1.95,
+     "truth": "miss",
+     "split": "test"
+    },
+    {
+     "t": 5.6,
+     "truth": "make",
+     "split": "test"
+    }
+   ]
+  },
+  {
+   "file": "outdoor4.mp4",
+   "source": "github.com/chonyy/AI-basketball-analysis",
+   "rim": {
+    "x": 486,
+    "y": 186,
+    "r": 13.5
+   },
+   "shots": [
+    {
+     "t": 1.5,
+     "truth": "miss",
+     "split": "test"
+    },
+    {
+     "t": 5.85,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 8.5,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 11.35,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 14.65,
+     "truth": "make",
+     "split": "test"
+    },
+    {
+     "t": 17.85,
+     "truth": "make",
+     "split": "test"
+    }
+   ]
+  }
+ ]
+}

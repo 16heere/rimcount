@@ -1,0 +1,7 @@
+{
+ "name": "rimcount-ball-v1",
+ "sha256": "01383d23a32edcc77929e5f3ffc8c89c88dc7e74aa441a5b990592071d099a96",
+ "bytes": 748127,
+ "parameters": 185921,
+ "trainedOn": "42,000 generated images, no real footage"
+}

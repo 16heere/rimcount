@@ -1,0 +1,18 @@
+parameters 185921
+round 1 epoch 1 loss 1.754 synthetic recall 0.744 false alarms 0.066 42s
+round 1 epoch 2 loss 0.895 synthetic recall 0.802 false alarms 0.089 71s
+round 2 epoch 1 loss 0.634 synthetic recall 0.801 false alarms 0.014 115s
+round 2 epoch 2 loss 0.537 synthetic recall 0.835 false alarms 0.141 145s
+round 3 epoch 1 loss 0.496 synthetic recall 0.903 false alarms 0.061 190s
+round 3 epoch 2 loss 0.390 synthetic recall 0.903 false alarms 0.028 222s
+round 4 epoch 1 loss 0.393 synthetic recall 0.918 false alarms 0.056 312s
+round 4 epoch 2 loss 0.324 synthetic recall 0.944 false alarms 0.070 343s
+round 5 epoch 1 loss 0.286 synthetic recall 0.940 false alarms 0.042 393s
+round 5 epoch 2 loss 0.216 synthetic recall 0.939 false alarms 0.042 428s
+round 6 epoch 1 loss 0.229 synthetic recall 0.963 false alarms 0.042 476s
+round 6 epoch 2 loss 0.186 synthetic recall 0.961 false alarms 0.033 507s
+round 7 epoch 1 loss 0.187 synthetic recall 0.964 false alarms 0.038 553s
+round 7 epoch 2 loss 0.171 synthetic recall 0.964 false alarms 0.033 583s
+/home/claude/rimcount/training/train.py:59: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(W().eval(), torch.zeros(1, 5, S, S), A.out, input_names=["frames"], output_names=["heatmap"], opset_version=17, dynamo=False)
+exported

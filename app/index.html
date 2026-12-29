@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The privacy promise as a browser rule: this page may load its own files and connect nowhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14202b">
+<title>RimCount</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg">
+</head>
+<body>
+<header><a href="#home" class="brand"><svg viewBox="0 0 40 16" aria-hidden="true"><ellipse cx="20" cy="8" rx="17" ry="6"/></svg>RimCount</a><nav><a href="#privacy">Privacy check</a></nav></header>
+<main id="main" tabindex="-1"></main>
+<div id="say" role="status" aria-live="polite" class="sr"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
