@@ -31,7 +31,7 @@ function home() {
     same.length > 1 && [h('h2', {}, `Last ${same.length} sessions`), bars(same)],
     h('button', { class: 'go', onclick: setup }, 'New session'),
     h('h2', {}, 'All sessions'), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Date', 'Group', 'Drill', 'Made', ''].map(t => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, all.map((r, i) => h('tr', {}, h('td', {}, day(r.date)), h('td', {}, r.group), h('td', {}, r.drill), h('td', {}, `${r.makes}/${r.attempts}`), h('td', {}, h('button', { 'aria-label': `Delete ${r.group} ${r.drill} ${day(r.date)}`, onclick: () => { store.remove(i); home(); } }, 'Delete')))).reverse()))),
+      h('tbody', {}, all.map((r, i) => h('tr', {}, h('td', { class: 'nw' }, day(r.date)), h('td', {}, r.group), h('td', {}, r.drill), h('td', {}, `${r.makes}/${r.attempts}`), h('td', {}, h('button', { class: 'sm', 'aria-label': `Delete ${r.group} ${r.drill} ${day(r.date)}`, onclick: () => { store.remove(i); home(); } }, 'Delete')))).reverse()))),
     h('p', { class: 'small mute' }, 'Sessions are removed automatically after 12 months.'));
 }
 const day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -65,6 +65,7 @@ async function open({ file }) {
   try {
     if (file) { live.url = URL.createObjectURL(file); video.src = live.url; } else { live.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, frameRate: { ideal: 30 } } }); video.srcObject = live.stream; await video.play(); }
     await new Promise((ok, no) => { if (video.readyState >= 2) return ok(); video.onloadeddata = ok; video.onerror = () => no(new Error('This clip could not be read. Try an MP4.')); });
+    if (file) await new Promise(ok => { video.onseeked = ok; video.currentTime = Math.min(0.1, video.duration / 2); });   // makes the first picture available to draw
   } catch (e) {
     const denied = e.name === 'NotAllowedError' || e.name === 'NotFoundError';
     return show(h('h1', {}, denied ? 'No camera available' : 'That did not open'), h('p', {}, denied ? 'Allow camera access in your browser settings, or choose a clip instead.' : e.message), h('button', { class: 'go', onclick: source }, 'Back'));
@@ -79,7 +80,7 @@ function drawRim(g, rim, w) {
 function align() {
   const v = live.video, W = v.videoWidth, H = v.videoHeight, c = h('canvas', { width: W, height: H, role: 'img', 'aria-label': 'Camera view with the rim marker' }), g = c.getContext('2d');
   live.rim ??= { x: W / 2, y: H / 3, r: W / 40 }; let on = true;
-  const paint = () => { g.drawImage(v, 0, 0); drawRim(g, live.rim, W); }, loop = () => { if (!on || !live) return; paint(); if (live.stream) requestAnimationFrame(loop); };
+  const paint = () => { g.clearRect(0, 0, W, H); g.drawImage(v, 0, 0, W, H); drawRim(g, live.rim, W); }, loop = () => { if (!on || !live) return; paint(); if (live.stream) requestAnimationFrame(loop); };
   const move = e => { if (e.type === 'pointermove' && !e.buttons) return; const b = c.getBoundingClientRect(); live.rim.x = (e.clientX - b.left) / b.width * W; live.rim.y = (e.clientY - b.top) / b.height * H; paint(); };
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); move(e); }; c.onpointermove = move;
   const nudge = (dx, dy) => () => { live.rim.x += dx * W / 480; live.rim.y += dy * W / 480; paint(); };

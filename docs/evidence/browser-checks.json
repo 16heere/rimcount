@@ -1,0 +1,62 @@
+[
+ {
+  "check": "Start button is off until consent is ticked",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "check": "Forcing the button on with developer tools is still refused",
+  "passed": true,
+  "detail": "Consent has not been confirmed for this session."
+ },
+ {
+  "check": "Clip session finds all five shots",
+  "passed": true,
+  "detail": "5 shots found"
+ },
+ {
+  "check": "No request leaves the page's own site while analysing",
+  "passed": true,
+  "detail": "14 requests during analysis: ball.onnx, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, the local clip"
+ },
+ {
+  "check": "Only scores are saved",
+  "passed": true,
+  "detail": "{\"rimcount.sessions\":\"[{\\\"date\\\":\\\"2026-12-29\\\",\\\"group\\\":\\\"U14 Group B\\\",\\\"drill\\\":\\\"Free throws\\\",\\\"makes\\\":2,\\\"attempts\\\":5,\\\"unsure\\\":0}]\"}"
+ },
+ {
+  "check": "Clip is released after saving",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "check": "All four in-app privacy checks pass",
+  "passed": true,
+  "detail": "Browser blocked https://example.com/upload (connect-src)"
+ },
+ {
+  "check": "Uploads by fetch, beacon, WebSocket, image and form are all blocked by the page's own policy",
+  "passed": true,
+  "detail": "{\"fetch\": \"blocked by policy: connect-src\", \"beacon\": \"blocked by policy: connect-src\", \"websocket\": \"blocked by policy: connect-src\", \"image\": \"blocked by policy: img-src\", \"form\": \"blocked by policy: form-action\"}"
+ },
+ {
+  "check": "Analyser refuses a forged consent permit",
+  "passed": true,
+  "detail": "No consent permit: frames cannot be analysed."
+ },
+ {
+  "check": "No unexpected page errors",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "check": "Live camera mode finds shots (camera fed with the test clip)",
+  "passed": true,
+  "detail": "5 shots found; 2 Made 3 Missed 0 Unsure; Detector: 10 ms a frame on this device"
+ },
+ {
+  "check": "Model with one flipped bit is refused",
+  "passed": true,
+  "detail": "Model file failed its integrity check, so RimCount will not run it."
+ }
+]
