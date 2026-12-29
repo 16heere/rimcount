@@ -3,6 +3,7 @@ import { decideV1, decideV2 } from '../app/core/decide.js';
 import { ShotTracker } from '../app/core/tracker.js';
 import { peaks, cropFor, HEAT, loadVerified, hex } from '../app/core/detector.js';
 import { startSession, requirePermit, endSession, toRecord, Store, CONSENTS, GROUPS } from '../app/core/session.js';
+import { ReplayBuffer, agreement } from '../app/core/replay.js';
 import { RimLock } from '../app/core/rimlock.js';
 const rim = { x: 300, y: 200, r: 20 }, G = 42.9 * 20;
 // Falls to the rim at x offset dx, then: slow = share of free-fall kept below it, drift = sideways speed after
@@ -31,3 +32,7 @@ test('privacy: a typed name is refused as a group', () => assert.throws(() => st
 test('privacy: saved record holds scores only, even if a shot carries footage', () => { const p = startSession({ ...base, consent: ok }); assert.deepEqual(Object.keys(toRecord(p, [{ result: 'make', frame: 'data:image/png', points: [1] }])), ['date', 'group', 'drill', 'makes', 'attempts', 'unsure']); });
 test('privacy: records over 12 months old are removed', () => { const m = {}, s = new Store({ getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: k => delete m[k] }); s.add({ date: '2025-01-01' }); s.add({ date: '2026-12-20' }); assert.equal(s.all(Date.parse('2026-12-29')).length, 1); });
 test('security: an altered model file is refused', async () => { const real = globalThis.fetch, good = new Uint8Array([1, 2, 3]), h = hex(await crypto.subtle.digest('SHA-256', good)); try { globalThis.fetch = async () => new Response(good); assert.equal((await loadVerified('x', h)).byteLength, 3); globalThis.fetch = async () => new Response(new Uint8Array([1, 2, 4])); await assert.rejects(loadVerified('x', h), { code: 'INTEGRITY' }); } finally { globalThis.fetch = real; } });
+
+test('replay keeps only frames around a shot and drops the rest', () => { const b = new ReplayBuffer(); let r; for (let i = 0; i < 600; i++) { const t = i / 15; b.add({ t }); if (i === 300) r = b.keep(19); } assert.ok(r.frames[0].t >= 17.7 && r.frames.at(-1).t <= 20 && r.frames.length > 30); assert.ok(b.recent.length < 105); assert.deepEqual(r.frames.map(f => f.t), [...new Set(r.frames.map(f => f.t))]); });
+test('privacy: clearing replays empties every frame', () => { const b = new ReplayBuffer(); for (let i = 0; i < 60; i++) b.add({ t: i / 15 }); const r = b.keep(3); b.clear(); assert.equal(r.frames.length + b.recent.length + b.all.length, 0); });
+test('agreement counts only checked shots that both sides called', () => assert.deepEqual(agreement([{ call: 'make', result: 'make', checked: true }, { call: 'make', result: 'miss', checked: true }, { call: 'unsure', result: 'make', checked: true }, { call: 'miss', result: 'miss' }]), { checked: 3, judged: 2, right: 1 }));

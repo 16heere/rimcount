@@ -10,6 +10,11 @@
   "detail": "Consent has not been confirmed for this session."
  },
  {
+  "check": "Checking a call updates the agreement line",
+  "passed": true,
+  "detail": "2 made from 5 Checked 1 of 5. RimCount was right on 1 of the 1 it called."
+ },
+ {
   "check": "Clip session finds all five shots",
   "passed": true,
   "detail": "5 shots found"
@@ -17,7 +22,7 @@
  {
   "check": "No request leaves the page's own site while analysing",
   "passed": true,
-  "detail": "3 requests during analysis: ball.onnx, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm"
+  "detail": "8 requests during analysis: ball.onnx, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, the local clip"
  },
  {
   "check": "Only scores are saved",
@@ -52,7 +57,17 @@
  {
   "check": "Live camera mode finds shots (camera fed with the test clip)",
   "passed": true,
-  "detail": "5 shots found; 2 Made 3 Missed 0 Unsure; Detector: 9 ms a frame on this device"
+  "detail": "5 shots found; 2 Made 3 Missed 0 Unsure; Detector: 12 ms a frame on this device"
+ },
+ {
+  "check": "Live session has a replay beside each shot, and it plays",
+  "passed": true,
+  "detail": "5 replays"
+ },
+ {
+  "check": "Replays are gone after saving and nothing but scores is stored",
+  "passed": true,
+  "detail": "[{\"date\":\"2026-12-29\",\"group\":\"Adults Group A\",\"drill\":\"Free throws\",\"makes\":2,\"attempts\":5,\"unsure\":0}]"
  },
  {
   "check": "Model with one flipped bit is refused",

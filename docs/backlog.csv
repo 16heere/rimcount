@@ -3,6 +3,7 @@ Consent gate enforced in processing code,Feature,Must,Done,Tested by bypass atte
 On-device ball detector,Feature,Must,Done,Generated training images only
 Rule version 2 with unsure and net check,Feature,Must,Done,First attempt was worse than 001
 Simulation in 3D with fixed seeds,Evidence,Must,Done,npm run sim
+Replay beside each shot for checking calls,Feature,Must,Done,Requested after first court test on iPhone
 Block uploads with browser policy,Security,Must,Done,Five routes tested
 Check model fingerprint before loading,Security,Must,Done,One altered bit refused
 Confirm the 45 shot labels by watching the clips,Evidence,Must,To do,Labels were made from still frames

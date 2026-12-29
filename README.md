@@ -8,7 +8,7 @@ Proof of concept for IOT6000U (Queen Mary University of London).
 Needs Node 20 or later. There is nothing to install.
 
     npm start          # then open http://localhost:8080
-    npm test           # 19 unit tests
+    npm test           # 22 unit tests
     npm run sim        # rerun the simulation, writes sim/results.json
 
 To use it on a phone, the page must be served over HTTPS, because browsers only allow the camera there.
@@ -47,7 +47,14 @@ Do not adjust settings to fix shots marked `test`. Use `tune` shots for that.
 
 Then copy the file to `app/model/` and update `sha256` in `manifest.json`, or the app will refuse to load it.
 
+## What is kept while you film
+
+The session is never recorded. For each shot, the square around the rim is held in memory for about two seconds
+so the coach can check the call. It is cleared when the score is saved or the session is left.
+
 ## Known limits
+
+- A shot the app never noticed has no replay, so count the total yourself when measuring accuracy.
 
 - Makes that leave the net at an angle can be called misses (all 3 test errors).
 - One camera cannot see depth. The net check helps, so hoops without nets are not supported.

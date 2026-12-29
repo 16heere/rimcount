@@ -1,6 +1,7 @@
 import { CONSENTS, GROUPS, DRILLS, startSession, endSession, toRecord, Store } from './core/session.js';
 import { loadModel, Analyser, analyseClip, analyseLive } from './core/pipeline.js';
 import { cropFor, hex } from './core/detector.js';
+import { ReplayBuffer, REPLAY, snapshot, agreement } from './core/replay.js';
 
 const main = document.getElementById('main'), store = new Store(localStorage);
 const say = t => { document.getElementById('say').textContent = t; };
@@ -17,7 +18,7 @@ let live = null;   // {permit, video, url, stream, rim, shots, stop}
 
 /** Drops the footage: stops the camera, releases the clip and cancels the consent permit. */
 function discard() {
-  if (!live) return; live.stop?.abort(); live.stream?.getTracks().forEach(t => t.stop());
+  if (!live) return; live.stop?.abort(); live.replays?.clear(); live.stream?.getTracks().forEach(t => t.stop());
   if (live.url) URL.revokeObjectURL(live.url); if (live.video) { live.video.removeAttribute('src'); live.video.srcObject = null; live.video.load(); live.video.remove(); }
   if (live.permit) endSession(live.permit); live = null;
 }
@@ -57,7 +58,7 @@ function source() {
   const input = h('input', { type: 'file', accept: 'video/*', class: 'sr', id: 'clip', onchange: () => input.files[0] && open({ file: input.files[0] }) });
   show(h('h1', {}, 'Point the phone at the rim'), h('p', {}, 'Stand it to the side of the hoop, between the corner and the wing. From straight in front, a ball that drops just short can look like a make.'),
     h('button', { class: 'go', onclick: () => open({}) }, 'Use the camera'), h('p'), h('div', { class: 'row' }, h('button', { onclick: () => input.click() }, 'Choose a clip on this phone')), input,
-    h('p', { class: 'small mute' }, 'The camera view is analysed as it arrives and never recorded. A clip stays where it is on your phone, so delete it yourself afterwards if the club took it.'));
+    h('p', { class: 'small mute' }, 'With the camera, only a short replay around each shot is held in memory, so you can check the calls. It is gone once you save or leave. A clip stays where it is on your phone, so delete it yourself afterwards if the club took it.'));
 }
 
 async function open({ file }) {
@@ -95,12 +96,14 @@ function align() {
 async function count() {
   const L = live, v = L.video, W = v.videoWidth, H = v.videoHeight, c = h('canvas', { width: W, height: H, role: 'img', 'aria-label': 'Video being analysed' }), g = c.getContext('2d');
   const n = { make: h('b', {}, '0'), miss: h('b', {}, '0'), unsure: h('b', {}, '0') }, bar = h('progress', { max: 1, value: 0, 'aria-label': 'Progress' }), msg = h('p', { class: 'small mute' }, 'Loading the ball detector…');
-  L.stop = new AbortController(); L.shots = [];
+  L.stop = new AbortController(); L.shots = []; L.replays = new ReplayBuffer();
+  const shot = document.createElement('canvas'); shot.width = shot.height = REPLAY.size; const sg = shot.getContext('2d');
   show(h('h1', {}, 'Counting'), h('div', { class: 'stage' }, c), !L.stream && bar, h('div', { class: 'tally' }, h('div', {}, n.make, h('span', {}, 'Made')), h('div', {}, n.miss, h('span', {}, 'Missed')), h('div', {}, n.unsure, h('span', {}, 'Unsure'))), msg,
     h('button', { class: L.stream ? 'go' : '', id: 'stop', onclick: () => L.stop.abort() }, L.stream ? 'Finish session' : 'Stop early'));
   let trail = [], flash = null;
   try {
-    const an = new Analyser(await loadModel(manifest), L.permit, L.rim, s => { L.shots.push(s); n[s.result].textContent = L.shots.filter(x => x.result === s.result).length; flash = { s, until: performance.now() + 900 }; say(`Shot ${L.shots.length}: ${s.result}`); });
+    const an = new Analyser(await loadModel(manifest), L.permit, L.rim, s => { L.shots.push(Object.assign(s, { call: s.result, replay: L.replays.keep(s.t) })); n[s.result].textContent = L.shots.filter(x => x.result === s.result).length; flash = { s, until: performance.now() + 900 }; say(`Shot ${L.shots.length}: ${s.result}`); },
+      { onGrab: (src, t, crop) => { if (L.replays.due(t)) L.replays.add(snapshot(sg, src, t, crop)); } });
     const onFrame = async (r, p) => {
       g.drawImage(v, 0, 0); drawRim(g, an.rim, W); if (r?.ball) trail.push(r.ball); if (r) trail = trail.filter(d => r.t - d.t < .8);
       g.fillStyle = '#ee7730'; trail.forEach((d, i) => { g.globalAlpha = .25 + .75 * i / trail.length; g.beginPath(); g.arc(d.x, d.y, an.rim.r * .22, 0, 7); g.fill(); }); g.globalAlpha = 1;
@@ -113,19 +116,46 @@ async function count() {
   } catch (e) { if (live === L) { discard(); show(h('h1', {}, 'RimCount stopped'), h('p', { class: 'note bad', role: 'alert' }, e.message), h('button', { class: 'go', onclick: home }, 'Back to start')); } }
 }
 
+/** A replay that sits beside its shot. Shows the moment at the rim, plays at half speed when tapped. */
+function replayView(s, label) {
+  const N = REPLAY.size, c = h('canvas', { width: N, height: N }), g = c.getContext('2d'), F = s.replay.frames;
+  const btn = h('button', { class: 'replay', 'aria-label': `Play replay of ${label}` }, c, h('span', { class: 'cue', 'aria-hidden': 'true' }, 'Play'));
+  let run = 0;
+  const draw = async f => {
+    const u = URL.createObjectURL(await f.blob), im = new Image(); im.src = u; try { await im.decode(); } finally { URL.revokeObjectURL(u); }
+    g.drawImage(im, 0, 0); const d = s.points.find(p => Math.abs(p.t - f.t) < .02);
+    if (d) { const k = N / f.crop.side; g.strokeStyle = '#ee7730'; g.lineWidth = 2.5; g.beginPath(); g.arc((d.x - f.crop.x) * k, (d.y - f.crop.y) * k, N / 24, 0, 7); g.stroke(); }
+  };
+  const still = () => F.length && draw(F.reduce((a, f) => Math.abs(f.t - s.t) < Math.abs(a.t - s.t) ? f : a)).catch(() => {});
+  btn.onclick = async () => {
+    const me = ++run; btn.classList.add('on');
+    try { for (let i = 0; i < F.length && me === run; i++) { const t0 = performance.now(); await draw(F[i]); await new Promise(r => setTimeout(r, Math.max(0, ((F[i + 1]?.t ?? F[i].t) - F[i].t) * 2000 - (performance.now() - t0)))); } } catch { /* replay was discarded */ }
+    if (me === run) { btn.classList.remove('on'); still(); }
+  };
+  if (!F.length) return h('p', { class: 'small mute' }, 'No replay');
+  // Pictures are drawn only when scrolled near, so a long session opens quickly.
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); still(); } }, { rootMargin: '300px' }).observe(btn);
+  return btn;
+}
+
 function review() {
   const L = live; L.stream?.getTracks().forEach(t => t.stop());
   const names = { make: 'Made', miss: 'Missed', unsure: 'Unsure' }, unsure = L.shots.filter(s => s.result === 'unsure').length;
-  L.video.className = ''; const player = !L.stream && L.shots.length ? h('div', { class: 'stage' }, L.video) : null; if (player) L.video.controls = false;
-  const watch = s => { const v = L.video; v.onseeked = null; v.currentTime = Math.max(0, s.t - .9); v.play(); clearTimeout(L.t); L.t = setTimeout(() => v.pause(), 2000); player.scrollIntoView({ block: 'nearest' }); };
+  L.video.className = ''; L.video.controls = true; const player = !L.stream && L.shots.length ? h('div', { class: 'stage' }, L.video) : null;
+  const score = h('div', { class: 'note', id: 'agree', role: 'status' }), tally = () => {
+    const a = agreement(L.shots), n = k => L.shots.filter(s => s.result === k).length;
+    score.replaceChildren(h('strong', {}, `${n('make')} made from ${n('make') + n('miss')}${n('unsure') ? `, ${n('unsure')} unsure` : ''}`), h('div', { class: 'small' }, !a.checked ? 'Watch each replay, then tap what really happened. Tap the same answer to confirm it.' : `Checked ${a.checked} of ${L.shots.length}. RimCount was right on ${a.right} of the ${a.judged} it called.`));
+  };
+  tally();
   show(h('h1', {}, L.shots.length ? `${L.shots.length} ${L.shots.length === 1 ? 'shot' : 'shots'} found` : 'No shots found'),
-    h('p', {}, !L.shots.length ? 'Check that the ring sits on the rim and that the ball is in the dashed square, then try again.' : unsure ? `RimCount was unsure about ${unsure}. Decide those yourself, or leave them out of the score.` : 'Change any call that looks wrong.'), player,
-    h('ol', { class: 'shots' }, L.shots.map((s, i) => { const tag = h('span', { class: 'tag ' + s.result }, names[s.result]), b = {};
-      const set = k => { s.result = k; s.edited = true; tag.className = 'tag ' + k; tag.textContent = names[k]; for (const j in b) b[j].setAttribute('aria-pressed', j === k); };
-      for (const k in names) b[k] = h('button', { 'aria-pressed': String(s.result === k), onclick: () => set(k) }, names[k]);
-      return h('li', {}, h('div', { class: 'top' }, h('span', {}, `Shot ${i + 1} `, h('span', { class: 'mute small' }, `at ${s.t.toFixed(1)}s`)), tag), h('div', { class: 'small mute' }, `Why: ${s.why}.`), h('div', { class: 'seg', role: 'group', 'aria-label': `Shot ${i + 1} result` }, Object.values(b), player && h('button', { onclick: () => watch(s) }, 'Watch'))); })),
+    h('p', {}, !L.shots.length ? 'Check that the ring sits on the rim and that the ball is in the dashed square, then try again.' : `${unsure ? `RimCount was unsure about ${unsure}. Decide those yourself, or leave them out of the score. ` : ''}The orange circle shows where it saw the ball.`), L.shots.length > 0 && score, player,
+    h('ol', { class: 'shots' }, L.shots.map((s, i) => { const tag = h('span', { class: 'tag ' + s.result }, names[s.result]), b = {}, li = h('li');
+      const set = k => { s.result = k; s.checked = true; li.classList.add('done'); tag.className = 'tag ' + k; tag.textContent = names[k]; for (const j in b) b[j].setAttribute('aria-pressed', String(j === k)); tally(); };
+      for (const k in names) b[k] = h('button', { 'aria-pressed': 'false', onclick: () => set(k) }, names[k]);
+      li.append(replayView(s, `shot ${i + 1}`), h('div', { class: 'info' }, h('div', { class: 'top' }, h('span', {}, `Shot ${i + 1}`), tag), h('div', { class: 'small mute' }, `${clock(s.t)}. ${s.why[0].toUpperCase()}${s.why.slice(1)}.`), h('div', { class: 'seg', role: 'group', 'aria-label': `What happened on shot ${i + 1}` }, Object.values(b)))); return li; })),
     L.shots.length > 0 && h('button', { class: 'go', id: 'save', onclick: () => { store.add(toRecord(L.permit, L.shots)); home(); } }, 'Save score and discard video'), h('p'), h('button', { onclick: home }, 'Discard everything'));
 }
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /** Runs the privacy claims as tests, in front of whoever is asking. */
 async function privacy() {
