@@ -7,7 +7,7 @@ Block uploads with browser policy,Security,Must,Done,Five routes tested
 Check model fingerprint before loading,Security,Must,Done,One altered bit refused
 Confirm the 45 shot labels by watching the clips,Evidence,Must,To do,Labels were made from still frames
 Publish app and repository,Deliverable,Must,To do,GitHub Pages needs HTTPS for the camera
-Test speed and camera on a real phone,Evidence,Must,To do,Only tested on a computer so far
+Test speed and camera on an iPhone,Evidence,Must,To do,Changes made for Safari but only tested in Chrome
 Film and label own shots including misses,Evidence,Must,To do,Consenting adults only
 Record narrated demo video,Deliverable,Must,To do,
 Cost breakdown,Report,Must,To do,Requested in 001 feedback

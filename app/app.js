@@ -18,7 +18,7 @@ let live = null;   // {permit, video, url, stream, rim, shots, stop}
 /** Drops the footage: stops the camera, releases the clip and cancels the consent permit. */
 function discard() {
   if (!live) return; live.stop?.abort(); live.stream?.getTracks().forEach(t => t.stop());
-  if (live.url) URL.revokeObjectURL(live.url); if (live.video) { live.video.removeAttribute('src'); live.video.srcObject = null; live.video.load(); }
+  if (live.url) URL.revokeObjectURL(live.url); if (live.video) { live.video.removeAttribute('src'); live.video.srcObject = null; live.video.load(); live.video.remove(); }
   if (live.permit) endSession(live.permit); live = null;
 }
 
@@ -61,10 +61,11 @@ function source() {
 }
 
 async function open({ file }) {
-  const video = document.createElement('video'); video.muted = true; video.playsInline = true; live.video = video;
+  // iPhones only decode a video that is on the page, marked playsinline and started from a tap.
+  const video = h('video', { class: 'offstage', playsinline: true, muted: true, preload: 'auto' }); video.muted = true; video.playsInline = true; live.video = video; document.body.append(video);
   try {
-    if (file) { live.url = URL.createObjectURL(file); video.src = live.url; } else { live.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, frameRate: { ideal: 30 } } }); video.srcObject = live.stream; await video.play(); }
-    await new Promise((ok, no) => { if (video.readyState >= 2) return ok(); video.onloadeddata = ok; video.onerror = () => no(new Error('This clip could not be read. Try an MP4.')); });
+    if (file) { live.url = URL.createObjectURL(file); video.src = live.url; video.load(); video.play().then(() => video.pause()).catch(() => {}); } else { live.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, frameRate: { ideal: 30 } } }); video.srcObject = live.stream; await video.play(); }
+    await new Promise((ok, no) => { if (video.readyState >= 2) return ok(); video.onloadeddata = ok; video.onerror = () => no(new Error('This clip could not be read. On an iPhone, record with Settings, Camera, Formats set to Most Compatible.')); });
     if (file) await new Promise(ok => { video.onseeked = ok; video.currentTime = Math.min(0.1, video.duration / 2); });   // makes the first picture available to draw
   } catch (e) {
     const denied = e.name === 'NotAllowedError' || e.name === 'NotFoundError';
@@ -115,7 +116,7 @@ async function count() {
 function review() {
   const L = live; L.stream?.getTracks().forEach(t => t.stop());
   const names = { make: 'Made', miss: 'Missed', unsure: 'Unsure' }, unsure = L.shots.filter(s => s.result === 'unsure').length;
-  const player = !L.stream && L.shots.length ? h('div', { class: 'stage' }, L.video) : null; if (player) L.video.controls = false;
+  L.video.className = ''; const player = !L.stream && L.shots.length ? h('div', { class: 'stage' }, L.video) : null; if (player) L.video.controls = false;
   const watch = s => { const v = L.video; v.onseeked = null; v.currentTime = Math.max(0, s.t - .9); v.play(); clearTimeout(L.t); L.t = setTimeout(() => v.pause(), 2000); player.scrollIntoView({ block: 'nearest' }); };
   show(h('h1', {}, L.shots.length ? `${L.shots.length} ${L.shots.length === 1 ? 'shot' : 'shots'} found` : 'No shots found'),
     h('p', {}, !L.shots.length ? 'Check that the ring sits on the rim and that the ball is in the dashed square, then try again.' : unsure ? `RimCount was unsure about ${unsure}. Decide those yourself, or leave them out of the score.` : 'Change any call that looks wrong.'), player,

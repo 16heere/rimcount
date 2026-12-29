@@ -17,7 +17,7 @@
  {
   "check": "No request leaves the page's own site while analysing",
   "passed": true,
-  "detail": "14 requests during analysis: ball.onnx, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, the local clip"
+  "detail": "3 requests during analysis: ball.onnx, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm"
  },
  {
   "check": "Only scores are saved",
@@ -52,7 +52,7 @@
  {
   "check": "Live camera mode finds shots (camera fed with the test clip)",
   "passed": true,
-  "detail": "5 shots found; 2 Made 3 Missed 0 Unsure; Detector: 10 ms a frame on this device"
+  "detail": "5 shots found; 2 Made 3 Missed 0 Unsure; Detector: 9 ms a frame on this device"
  },
  {
   "check": "Model with one flipped bit is refused",
