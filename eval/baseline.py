@@ -1,5 +1,5 @@
-"""Same tracker and same rule, but with an off-the-shelf detector (YOLOX-Tiny, Apache-2.0, COCO 'sports ball') on whole frames.
-Usage: python3 eval/baseline.py yolox_tiny.onnx"""
+"""Same tracker and same rule, but with an off-the-shelf detector (YOLOX-S, Apache-2.0, COCO 'sports ball') on whole frames.
+Usage: python3 eval/baseline.py yolox_s.onnx 640   (then: node eval/baseline.mjs)"""
 import cv2, json, sys, subprocess, numpy as np, onnxruntime as ort, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent; s = ort.InferenceSession(sys.argv[1]); Z = int(sys.argv[2]) if len(sys.argv) > 2 else 416
 g, st = [], []
@@ -18,4 +18,4 @@ for c in lab["clips"]:
         if i / fps >= want / 20 - 1e-6: F.append(dict(t=want / 20, c=det(f))); want += 1
         i += 1
     out.append(dict(**c, frames=F))
-json.dump(out, open("/tmp/base.json", "w"))
+json.dump(out, open(root / "eval/baseline-detections.json", "w"))

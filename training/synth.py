@@ -1,6 +1,8 @@
 """Synthetic training images for the RimCount ball detector.
 
-No real footage and no people are used. Every sample is drawn from scratch:
+No basketball footage and no pictures of players are used. Every sample is drawn from
+scratch (some backgrounds are stock test photos from scikit-image, one of which shows a
+man with a camera):
 three moments in time of a hoop, a moving ball and moving distractors, cropped
 and scaled the way the app crops real video (rim centred, 11 rim-radii wide).
 Channels: R, G, B of the middle frame, grey of the previous and next frames.

@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'; import { ShotTracker } from '../app/core/tracker.js';
-const C = JSON.parse(readFileSync('/tmp/base.json')), T = JSON.parse(readFileSync('eval/test.json')).clips, res = {};
+const C = JSON.parse(readFileSync('eval/baseline-detections.json')), T = JSON.parse(readFileSync('eval/test.json')).clips, res = {};
 // Rim positions after each camera jump in indoor.mp4, measured by hand for the baseline only.
 const rimAt = (c, t) => c.file !== 'indoor.mp4' ? c.rim : t < 18.95 || (t >= 30.75 && t < 50.2) ? c.rim : t < 81.6 ? { x: 360, y: 146, r: 19.5 } : { x: 404, y: 170, r: 17.5 };
 for (const min of [.35, .1]) { let ok = 0, wrong = 0, unsure = 0, lost = 0, n = 0, extra = 0, seen = 0, ours = 0, fr = 0;

@@ -1,0 +1,17 @@
+Title,Type,Priority,Status,Notes
+Consent gate enforced in processing code,Feature,Must,Done,Tested by bypass attempts
+On-device ball detector,Feature,Must,Done,Generated training images only
+Rule version 2 with unsure and net check,Feature,Must,Done,First attempt was worse than 001
+Simulation in 3D with fixed seeds,Evidence,Must,Done,npm run sim
+Block uploads with browser policy,Security,Must,Done,Five routes tested
+Check model fingerprint before loading,Security,Must,Done,One altered bit refused
+Confirm the 45 shot labels by watching the clips,Evidence,Must,To do,Labels were made from still frames
+Publish app and repository,Deliverable,Must,To do,GitHub Pages needs HTTPS for the camera
+Test speed and camera on a real phone,Evidence,Must,To do,Only tested on a computer so far
+Film and label own shots including misses,Evidence,Must,To do,Consenting adults only
+Record narrated demo video,Deliverable,Must,To do,
+Cost breakdown,Report,Must,To do,Requested in 001 feedback
+Fix angled net exits,Bug,Should,To do,Tune on new footage and not on the test set
+Minimum group size to avoid identifying a child,Privacy,Should,To do,
+DPIA with a welfare officer,Safeguarding,Should,To do,Before any under-18s are filmed
+Setup time test with a coach,Usability,Should,To do,Target two minutes
